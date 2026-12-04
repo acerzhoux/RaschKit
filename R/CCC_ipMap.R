@@ -13,15 +13,16 @@
 #' @param anchor TRUE if anchoring is being done. Default is FALSE.
 #' @param savePlots TRUE to save both plots to calibration/'run' folder. Default is TRUE
 #' @param plotItemi Integer to indicate item order in test. NULL to plot all items.
+#' @param opt_R Response frequency and proportion used to flag large missing.
 #  Default is NULL.
 #' @return Plots of CCC by category and score.
 #' @examples
 #' plot_data <- CCC_ipMap(test, cqs)
-#' plot_data <- CCC_ipMap(test='DIP', cqs=cqs, poly_key=TRUE)
+#' plot_data <- CCC_ipMap(run='Free', test='ADC', cqs=cqs, opt_R=opt_R)
 #' @export
 
 CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
-            poly_key=FALSE, anchor=FALSE, savePlots=TRUE, plotItemi=NULL){
+            poly_key=FALSE, anchor=FALSE, savePlots=TRUE, plotItemi=NULL, opt_R){
 
   # Base-R helper: round to a multiple of `accuracy` using a rounding function `fun`
   # Copilot
@@ -367,38 +368,82 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
     geom_histogram(binwidth = .1) +
     coord_flip() +
     scale_y_reverse() +
-    labs(title = "Candidates", x = "", y = "") +
+    labs(title = NULL, x = "", y = "") +
     ggthemes::theme_tufte() +
     theme(axis.text.x=element_blank(),
         axis.ticks.x = element_blank())
 
   np <- nrow(iEstimates)
   ni <- length(which(iEstimates$modelTerm==1))
-  if ( np==ni || np-ni < ni){
+  # if ( np==ni || np-ni < ni){
+  #   iPlotDat <- iStats |>
+  #     # mutate(item = unique(iEstimates$iLab)) |>
+  #     select(item=iLab, deltaCat1 ) |>
+  #     mutate(delta2 = round_to(deltaCat1, .15, round)) |>
+  #     group_by(delta2) |>
+  #     mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
+  # } else {
+  #   iPlotDat <- iEstimates |>
+  #     filter(is.na(category)) |>
+  #     rowid_to_column('iNum') |>
+  #     # mutate(iNum=1:nrow(.)) |>
+  #     select(iLab, iNum) |>
+  #     right_join(
+  #       iEstimates,
+  #       by = "iLab", relationship = "many-to-many"
+  #     ) |>
+  #     filter(!is.na(category)) |>
+  #     mutate(item=str_c(iLab,'.',category)) |>
+  #     select(item, deltaCat1=Xsi) |>
+  #     mutate(delta2 = round_to(deltaCat1, .15, round)) |>
+  #     group_by(delta2) |>
+  #     mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
+  # }
+  if (np == ni || np - ni < ni) {
     iPlotDat <- iStats |>
-      # mutate(item = unique(iEstimates$iLab)) |>
-      select(item=iLab, deltaCat1 ) |>
-      mutate(delta2 = round_to(deltaCat1, .15, round)) |>
-      group_by(delta2) |>
-      mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
+      select(item = iLab, deltaCat1) |>
+      mutate(
+        delta2 = round_to(deltaCat1, .15, round)
+      ) |>
+      arrange(desc(deltaCat1)) |>
+      mutate(
+        # spread labels across 9 lanes
+        deltaRank = rep(
+          c(5, 4, 6, 3, 7, 2, 8, 1, 9),
+          length.out = n()
+        )
+      )
   } else {
     iPlotDat <- iEstimates |>
       filter(is.na(category)) |>
-      rowid_to_column('iNum') |>
-      # mutate(iNum=1:nrow(.)) |>
+      rowid_to_column("iNum") |>
       select(iLab, iNum) |>
       right_join(
         iEstimates,
-        by = "iLab", relationship = "many-to-many"
+        by = "iLab",
+        relationship = "many-to-many"
       ) |>
       filter(!is.na(category)) |>
-      mutate(item=str_c(iLab,'.',category)) |>
-      select(item, deltaCat1=Xsi) |>
-      mutate(delta2 = round_to(deltaCat1, .15, round)) |>
-      group_by(delta2) |>
-      mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
+      mutate(
+        item = str_c(iLab, ".", category)
+      ) |>
+      select(
+        item,
+        deltaCat1 = Xsi
+      ) |>
+      mutate(
+        delta2 = round_to(deltaCat1, .15, round)
+      ) |>
+      arrange(desc(deltaCat1)) |>
+      mutate(
+        # spread labels across 9 lanes
+        deltaRank = rep(
+          c(5, 4, 6, 3, 7, 2, 8, 1, 9),
+          length.out = n()
+        )
+      )
   }
-
+  
   # add step indexes for steps to merge to estimates below
   step.index <- deltas |>
     select(iNum, item=iLab)
@@ -427,7 +472,7 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
     geom_hline(yintercept = mean(iPlotDat$deltaCat1, na.rm=TRUE),
            colour = "grey80", linetype = "longdash") +
     geom_text(size = 2) +
-    labs(title = "Items", x = "", y = "Logits") +
+    labs(title = NULL, x = "", y = "Logits") +
     scale_y_continuous(
       limits = c(floor(axisLims[1])-.25, ceiling(axisLims[2])+.25),
       position = "right") +
@@ -438,7 +483,24 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
 
   ipMap <- ggpubr::ggarrange(pPlot, iPlot, ncol = 2, nrow = 1,
                  widths = c(1, 4))
-
+  ipMap <- ggpubr::annotate_figure(
+    ipMap,
+    top = grid::grobTree(
+      grid::textGrob(
+        "Candidates",
+        x = 0.10,
+        y = 0.5,
+        gp = grid::gpar(fontsize = 12)
+      ),
+      grid::textGrob(
+        "Items",
+        x = 0.60,
+        y = 0.5,
+        gp = grid::gpar(fontsize = 12)
+      )
+    )
+  )
+  
   # Characteristic Curves ----------------------------------------------
   ccDat <- pStats |>
     select(pid, ability = wle) |>
@@ -550,7 +612,7 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
   for(i in plotItems){
     j <- iStats$iNum[[i]]
     if (itype_condition$itype[[i]] %in% c('allwrong', 'dich')){
-      plot_ls[[i]] <- CCC_plot()[['ccc_dich']](iStats, dfObs_opt, j, tblInt)
+      plot_ls[[i]] <- CCC_plot()[['ccc_dich']](iStats, dfObs_opt, j, tblInt, opt_R)
       ccc_data_ls[[i]] <- dfObs_opt |> filter(iNum == j)
     } else if (itype_condition$itype[[i]] %in% 'poly'){
       plot_ls[[i]] <- CCC_plot()[['ccc_poly']](iStats, dfObs, j, dfModel, tblInt)

@@ -23,10 +23,10 @@ create_folders <- function(DIFVar=NULL){
                  if(!is.null(DIFVar)) paste0('DIF/', DIFVar))
     for(i in folders) if(!dir.exists(i)) dir.create(i)
 
-    tryCatch({
-        fs::dir_copy(system.file("rCode", package = "RaschKit"), getwd())
-    },
-    error = function(e){
-        invisible()
-    })
+    # tryCatch({
+    #     fs::dir_copy(system.file("rCode", package = "RaschKit"), getwd())
+    # },
+    # error = function(e){
+    #     invisible()
+    # })
 }

@@ -151,32 +151,42 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
   }
 
   # https://community.appliedepi.org/t/combining-a-ggplot-and-table-in-r/390/2
-  ccc_dich <- function(iStats, dfObs_opt, i, tblInt){
+  ccc_dich <- function(iStats, dfObs_opt, i, tblInt, opt_R){
+    code_miss <- c('m', 'r', 'M', 'R', '7', '8', '9')
+    
     # CCC plot
     i_df <- iStats |>
       filter(iNum == i) |>
       modify_if(is.numeric, ~round(.x, 2))
     o_df <- dfObs_opt |> filter(iNum == i)
 
+    opt_text <- 'Warning:\n'
+    # missing responses
+    opt_miss <- opt_R |> 
+      filter(
+        qOrder==i,
+        Cat %in% code_miss
+      )
+    perc <- sum(opt_miss$Proportion)
+    if (perc > 10){
+      opt_text <- opt_text |> 
+        paste0('Missing response: ', perc, '%.\n')
+    }
+    
     # detect sparse options
     opt_sparse <- o_df |>
-      filter(!(Option %in% c('M', 'R'))) |>
+      filter(!(Option %in% code_miss)) |>
       group_by(Option) |>
       summarise(N=sum(Count)) |>
       filter(N < 25) |>
       pull(Option)
+    
     if (length(opt_sparse) > 0){
-      opt_text <- str_c(
-        'Warning:\nFewer than 25 candidates selected ',
+      opt_text <- paste0(
+        opt_text,
+        'Fewer than 25 candidates selected ',
         paste(opt_sparse, collapse=' or '),
         '.'
-      )
-      annt <- data.frame(
-        xpos = -Inf,
-        ypos = Inf,
-        txt = opt_text,
-        hjustvar = 0,
-        vjustvar = 2
       )
     }
 
@@ -216,7 +226,15 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
       scale_colour_brewer(type="qual", palette = 2) +
       ggthemes::theme_tufte()
 
-    if (length(opt_sparse) > 0){
+    if (perc > 10 || length(opt_sparse)>0){
+      annt <- data.frame(
+        xpos = -Inf,
+        ypos = Inf,
+        txt = opt_text,
+        hjustvar = 0,
+        vjustvar = 2
+      )
+      
       CCC <- CCC +
         geom_text(
           data = annt,

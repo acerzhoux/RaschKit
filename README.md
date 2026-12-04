@@ -80,7 +80,12 @@ Explore `.Rmd` files in the `rCode` folder for examples of:
 
 ## Version History
 
-### v1.1.6 (Latest)
+### v1.1.7 (Latest)
+
+**Improvements:**
+- Evenly spread the item labels in CCC_ipMap().
+
+### v1.1.6
 
 **Improvements:**
 - Added output commands requested by colleagues.
