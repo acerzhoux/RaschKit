@@ -13,7 +13,8 @@ CCC_ipMap(
   poly_key = FALSE,
   anchor = FALSE,
   savePlots = TRUE,
-  plotItemi = NULL
+  plotItemi = NULL,
+  opt_R
 )
 }
 \arguments{
@@ -35,6 +36,8 @@ Use 'wle' for smaller samples.}
 \item{savePlots}{TRUE to save both plots to calibration/'run' folder. Default is TRUE}
 
 \item{plotItemi}{Integer to indicate item order in test. NULL to plot all items.}
+
+\item{opt_R}{Response frequency and proportion used to flag large missing.}
 }
 \value{
 Plots of CCC by category and score.
@@ -45,5 +48,5 @@ Plots will be saved in 'output' folder.
 }
 \examples{
 plot_data <- CCC_ipMap(test, cqs)
-plot_data <- CCC_ipMap(test='DIP', cqs=cqs, poly_key=TRUE)
+plot_data <- CCC_ipMap(run='Free', test='ADC', cqs=cqs, opt_R=opt_R)
 }

@@ -350,9 +350,11 @@ calibrate <- function(test, respDf=NULL, keyDf, pid, n_cov, regrNmVec=NULL,
   # summarize item calibration
   # ####### check: Option frequencies
   cat('\nChecking option frequencies...\n')
+  resp <- respDf[(n_cov+1):(n_cov+sum(nDimVec))]
+  opt_R <- freq_resps_cat(resp, prop=TRUE)
   tryCatch(
     {
-      check_freq_resps_cat(run, test, respDf[(n_cov+1):(n_cov+sum(nDimVec))])
+      check_freq_resps_cat(run, test, resp)
     },
     error = function(e){
       invisible()
@@ -372,7 +374,7 @@ calibrate <- function(test, respDf=NULL, keyDf, pid, n_cov, regrNmVec=NULL,
   # determine whether to use wle or pv1
   n_min <- min(map_int(respDf[-c(1:n_cov)], ~length(str_remove_all(na.omit(.x), 'R'))))
   abilEst2use <- ifelse(n_min >= 200, 'pv1', 'wle')
-  plot_data <- CCC_ipMap(run, test, cqs, abilEst2use, numAbilGrps, poly_key, anchor)
+  plot_data <- CCC_ipMap(run, test, cqs, abilEst2use, numAbilGrps, poly_key, anchor, opt_R=opt_R)
   ccc_data <- plot_data[['ccc_data']]
   iType <- plot_data[['itype']]
 
