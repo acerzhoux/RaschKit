@@ -368,82 +368,38 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
     geom_histogram(binwidth = .1) +
     coord_flip() +
     scale_y_reverse() +
-    labs(title = NULL, x = "", y = "") +
+    labs(title = "Candidates", x = "", y = "") +
     ggthemes::theme_tufte() +
     theme(axis.text.x=element_blank(),
         axis.ticks.x = element_blank())
 
   np <- nrow(iEstimates)
   ni <- length(which(iEstimates$modelTerm==1))
-  # if ( np==ni || np-ni < ni){
-  #   iPlotDat <- iStats |>
-  #     # mutate(item = unique(iEstimates$iLab)) |>
-  #     select(item=iLab, deltaCat1 ) |>
-  #     mutate(delta2 = round_to(deltaCat1, .15, round)) |>
-  #     group_by(delta2) |>
-  #     mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
-  # } else {
-  #   iPlotDat <- iEstimates |>
-  #     filter(is.na(category)) |>
-  #     rowid_to_column('iNum') |>
-  #     # mutate(iNum=1:nrow(.)) |>
-  #     select(iLab, iNum) |>
-  #     right_join(
-  #       iEstimates,
-  #       by = "iLab", relationship = "many-to-many"
-  #     ) |>
-  #     filter(!is.na(category)) |>
-  #     mutate(item=str_c(iLab,'.',category)) |>
-  #     select(item, deltaCat1=Xsi) |>
-  #     mutate(delta2 = round_to(deltaCat1, .15, round)) |>
-  #     group_by(delta2) |>
-  #     mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
-  # }
-  if (np == ni || np - ni < ni) {
+  if ( np==ni || np-ni < ni){
     iPlotDat <- iStats |>
-      select(item = iLab, deltaCat1) |>
-      mutate(
-        delta2 = round_to(deltaCat1, .15, round)
-      ) |>
-      arrange(desc(deltaCat1)) |>
-      mutate(
-        # spread labels across 9 lanes
-        deltaRank = rep(
-          c(5, 4, 6, 3, 7, 2, 8, 1, 9),
-          length.out = n()
-        )
-      )
+      # mutate(item = unique(iEstimates$iLab)) |>
+      select(item=iLab, deltaCat1 ) |>
+      mutate(delta2 = round_to(deltaCat1, .15, round)) |>
+      group_by(delta2) |>
+      mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
   } else {
     iPlotDat <- iEstimates |>
       filter(is.na(category)) |>
-      rowid_to_column("iNum") |>
+      rowid_to_column('iNum') |>
+      # mutate(iNum=1:nrow(.)) |>
       select(iLab, iNum) |>
       right_join(
         iEstimates,
-        by = "iLab",
-        relationship = "many-to-many"
+        by = "iLab", relationship = "many-to-many"
       ) |>
       filter(!is.na(category)) |>
-      mutate(
-        item = str_c(iLab, ".", category)
-      ) |>
-      select(
-        item,
-        deltaCat1 = Xsi
-      ) |>
-      mutate(
-        delta2 = round_to(deltaCat1, .15, round)
-      ) |>
-      arrange(desc(deltaCat1)) |>
-      mutate(
-        # spread labels across 9 lanes
-        deltaRank = rep(
-          c(5, 4, 6, 3, 7, 2, 8, 1, 9),
-          length.out = n()
-        )
-      )
+      mutate(item=str_c(iLab,'.',category)) |>
+      select(item, deltaCat1=Xsi) |>
+      mutate(delta2 = round_to(deltaCat1, .15, round)) |>
+      group_by(delta2) |>
+      mutate(deltaRank = rank(deltaCat1, ties.method = "first"))
   }
-  
+
   # add step indexes for steps to merge to estimates below
   step.index <- deltas |>
     select(iNum, item=iLab)
@@ -472,7 +428,7 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
     geom_hline(yintercept = mean(iPlotDat$deltaCat1, na.rm=TRUE),
            colour = "grey80", linetype = "longdash") +
     geom_text(size = 2) +
-    labs(title = NULL, x = "", y = "Logits") +
+    labs(title = "Items", x = "", y = "Logits") +
     scale_y_continuous(
       limits = c(floor(axisLims[1])-.25, ceiling(axisLims[2])+.25),
       position = "right") +
@@ -483,24 +439,7 @@ CCC_ipMap <- function(run, test, cqs, abilEst2use='pv1', numAbilGrps=NULL,
 
   ipMap <- ggpubr::ggarrange(pPlot, iPlot, ncol = 2, nrow = 1,
                  widths = c(1, 4))
-  ipMap <- ggpubr::annotate_figure(
-    ipMap,
-    top = grid::grobTree(
-      grid::textGrob(
-        "Candidates",
-        x = 0.10,
-        y = 0.5,
-        gp = grid::gpar(fontsize = 12)
-      ),
-      grid::textGrob(
-        "Items",
-        x = 0.60,
-        y = 0.5,
-        gp = grid::gpar(fontsize = 12)
-      )
-    )
-  )
-  
+
   # Characteristic Curves ----------------------------------------------
   ccDat <- pStats |>
     select(pid, ability = wle) |>

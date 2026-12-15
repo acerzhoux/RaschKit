@@ -52,10 +52,10 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
 
     testFex <- i_df |>
       flextable::flextable() |>
-      flextable::color(i = row_facilFlag, j = "Facility", color = "red") |>
-      flextable::color(i = row_iRestFlag, j = "iRestCor", color = "red") |>
-      flextable::color(i = row_infitFlag, j = "Infit", color = "red") |>
-      flextable::color(i = row_outfitFlag, j = "Outfit", color = "red") |>
+      flextable::bold(i = row_facilFlag, j = "Facility", bold = T) |>
+      flextable::bold(i = row_iRestFlag, j = "iRestCor", bold = T) |>
+      flextable::bold(i = row_infitFlag, j = "Infit", bold = T) |>
+      flextable::bold(i = row_outfitFlag, j = "Outfit", bold = T) |>
       flextable::bold(i = row_facilFlag, j = "Facility", bold = T) |>
       flextable::bold(i = row_iRestFlag, j = 'iRestCor', bold = T) |>
       flextable::bold(i = row_infitFlag, j = 'Infit', bold = T) |>
@@ -93,9 +93,9 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
     tblStatsFlex <- tblStats |>
       dplyr::select(Option:PV1SD) |>
       flextable::flextable() |>
-      flextable::bg(i = row_key, bg = "yellow", part = "body") |>
-      flextable::color(i = row_ptbisFlag, j = "Pt Bis", color = "red") |>
-      flextable::color(i = row_abilFlag, j = "PV1Avg", color = "red") |>
+      # flextable::bg(i = row_key, bg = "yellow", part = "body") |>
+      flextable::bold(i = row_ptbisFlag, j = "Pt Bis", bold = T) |>
+      flextable::bold(i = row_abilFlag, j = "PV1Avg", bold = T) |>
       flextable::bold(i = row_ptbisFlag, j = "Pt Bis", bold = T) |>
       flextable::bold(i = row_abilFlag, j = "PV1Avg", bold = T) |>
       flextable::gen_grob()
@@ -132,12 +132,9 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
     tblStatsFlex <- tblStats |>
       dplyr::select(Code:PV1SD) |>
       flextable::flextable() |>
-      flextable::bg(i = row_key, bg = "yellow", part = "body") |>
-      flextable::color(i = row_ScoreFlag, j = "% Total", color = "red") |>
-      # flextable::color(i = row_ptbisFlag, j = "Pt Bis", color = "red") |>
-      flextable::color(i = row_abilFlag, j = "PV1Avg", color = "red") |>
+      flextable::bold(i = row_ScoreFlag, j = "% Total", bold = TRUE) |>
+      flextable::bold(i = row_abilFlag, j = "PV1Avg", bold = TRUE) |>
       flextable::bold(i = row_ScoreFlag, j = "% Total", bold = T) |>
-      # flextable::bold(i = row_ptbisFlag, j = "Pt Bis", bold = T) |>
       flextable::bold(i = row_abilFlag, j = "PV1Avg", bold = T) |>
       flextable::gen_grob()
 
@@ -267,7 +264,8 @@ CCC_plot <- function(easy=90, hard=10, iRst=.11, fit_w=1.1, fit_uw=1.2){
             iNum, category,
             iLogit, stepDeltaCumsum
           ),
-        by = "iNum"
+        by = "iNum",
+        relationship = "many-to-many"
       ) |>
       group_by(iNum, ability) |>
       arrange(iNum, ability, category) |>

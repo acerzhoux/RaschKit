@@ -28,7 +28,7 @@ lapply(
 
 | ConQuest Version | conquestr Version | RaschKit Version |
 |-----------------|-------------------|------------------|
-| v5.47.5 | v1.9.1 | v1.1.7 |
+| v5.47.5 | v1.9.1 | v1.1.8 |
 | v5.33.5 | v1.1.0 | v1.0.7 |
 | v5.33.5 | v1.0.8 | v1.0.6 |
 | v5.27.0 | v1.0.1 | v1.0.1 |
@@ -80,7 +80,12 @@ Explore `.Rmd` files in the `rCode` folder for examples of:
 
 ## Version History
 
-### v1.1.7 (Latest)
+### v1.1.8 (Latest)
+
+**Improvements:**
+- Put item labels to a bell shape on the right in CCC_ipMap().
+
+### v1.1.7
 
 **Improvements:**
 - Evenly spread the item labels in CCC_ipMap().
